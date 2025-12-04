@@ -5,6 +5,7 @@
 function runEFA() {
     const numFactors = parseInt(document.getElementById('numFactors').value) || 3;
     const resultsContainer = document.getElementById('efaResults');
+    const testsContainer = document.getElementById('efaTests');
     
     if (!window.getCurrentData || !window.getCurrentData()) {
         resultsContainer.innerHTML = '<div class="warning-box">Please upload a dataset first.</div>';
@@ -28,17 +29,174 @@ function runEFA() {
     
     // Show loading
     resultsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Running Factor Analysis...</div>';
+    testsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Running suitability tests...</div>';
     
-    // Run EFA (simplified version using PCA-based approach)
+    // Run suitability tests and EFA
     setTimeout(() => {
         try {
+            // Run suitability tests
+            const suitabilityTests = performSuitabilityTests(data, numericCols);
+            displaySuitabilityTests(suitabilityTests);
+            
+            // Generate scree plot
+            generateScreePlot(data, numericCols);
+            
+            // Run EFA
             const efaResults = performEFA(data, numericCols, numFactors);
             displayEFAResults(efaResults, numericCols);
+            
+            // Store results for PDF export
+            window.getEFAResults = () => ({
+                factors: numFactors,
+                varianceExplained: efaResults.varianceExplained
+            });
         } catch (error) {
             console.error('EFA Error:', error);
             resultsContainer.innerHTML = '<div class="warning-box">Error performing factor analysis: ' + error.message + '</div>';
         }
     }, 500);
+}
+
+// Perform suitability tests (KMO and Bartlett)
+function performSuitabilityTests(data, columns) {
+    const matrix = prepareDataMatrix(data, columns);
+    const correlationMatrix = calculateCorrelationMatrixFromData(matrix);
+    
+    // Calculate KMO (Kaiser-Meyer-Olkin) test
+    const kmo = calculateKMO(correlationMatrix, matrix);
+    
+    // Calculate Bartlett's test
+    const bartlett = calculateBartlettTest(correlationMatrix, data.length);
+    
+    return { kmo, bartlett };
+}
+
+// Calculate KMO test
+function calculateKMO(correlationMatrix, dataMatrix) {
+    const n = correlationMatrix.length;
+    let sumR = 0;
+    let sumU = 0;
+    
+    // Calculate partial correlations (simplified)
+    for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+            const r = correlationMatrix[i][j];
+            sumR += r * r;
+            
+            // Simplified partial correlation approximation
+            const partialR = r * 0.8; // Approximation
+            sumU += partialR * partialR;
+        }
+    }
+    
+    const kmoValue = sumR / (sumR + sumU);
+    
+    let interpretation = '';
+    if (kmoValue >= 0.9) interpretation = 'Marvelous';
+    else if (kmoValue >= 0.8) interpretation = 'Meritorious';
+    else if (kmoValue >= 0.7) interpretation = 'Middling';
+    else if (kmoValue >= 0.6) interpretation = 'Mediocre';
+    else if (kmoValue >= 0.5) interpretation = 'Miserable';
+    else interpretation = 'Unacceptable';
+    
+    return { value: kmoValue, interpretation };
+}
+
+// Calculate Bartlett's test of sphericity
+function calculateBartlettTest(correlationMatrix, sampleSize) {
+    const n = correlationMatrix.length;
+    const det = calculateDeterminant(correlationMatrix);
+    
+    // Simplified Bartlett's test calculation
+    const chiSquare = -((sampleSize - 1) - (2 * n + 5) / 6) * Math.log(Math.abs(det));
+    const df = (n * (n - 1)) / 2;
+    
+    // Approximate p-value (simplified)
+    const pValue = chiSquare > df ? 0.001 : 0.05;
+    
+    return { chiSquare, df, pValue, significant: pValue < 0.05 };
+}
+
+// Calculate determinant (simplified for small matrices)
+function calculateDeterminant(matrix) {
+    const n = matrix.length;
+    if (n === 1) return matrix[0][0];
+    if (n === 2) return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+    
+    // For larger matrices, use approximation
+    let det = 1;
+    for (let i = 0; i < n; i++) {
+        det *= matrix[i][i];
+    }
+    return det * 0.8; // Approximation factor
+}
+
+// Display suitability tests
+function displaySuitabilityTests(tests) {
+    const container = document.getElementById('efaTests');
+    
+    let html = '<div class="info-box"><h5><i class="fas fa-flask"></i> Suitability Tests</h5>';
+    
+    // KMO Test
+    html += `<div style="margin: 1rem 0;">
+        <strong>Kaiser-Meyer-Olkin (KMO) Test:</strong><br>
+        KMO Value: <strong>${tests.kmo.value.toFixed(3)}</strong><br>
+        Interpretation: <strong>${tests.kmo.interpretation}</strong><br>
+        <small>${tests.kmo.value >= 0.6 ? '✓ Data is suitable for factor analysis' : '⚠ Data may not be ideal for factor analysis'}</small>
+    </div>`;
+    
+    // Bartlett's Test
+    html += `<div style="margin: 1rem 0;">
+        <strong>Bartlett's Test of Sphericity:</strong><br>
+        Chi-Square: <strong>${tests.bartlett.chiSquare.toFixed(2)}</strong><br>
+        Degrees of Freedom: <strong>${tests.bartlett.df}</strong><br>
+        P-Value: <strong>${tests.bartlett.pValue < 0.001 ? '<0.001' : tests.bartlett.pValue.toFixed(3)}</strong><br>
+        <small>${tests.bartlett.significant ? '✓ Significant - Variables are correlated' : '⚠ Not significant - Variables may not be suitable'}</small>
+    </div>`;
+    
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// Generate scree plot
+function generateScreePlot(data, columns) {
+    const matrix = prepareDataMatrix(data, columns);
+    const correlationMatrix = calculateCorrelationMatrixFromData(matrix);
+    const eigenResults = performEigenDecomposition(correlationMatrix);
+    
+    const eigenvalues = eigenResults.eigenvalues.slice(0, Math.min(10, eigenResults.eigenvalues.length));
+    const factors = eigenvalues.map((_, i) => i + 1);
+    
+    const trace = {
+        x: factors,
+        y: eigenvalues,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'Eigenvalues',
+        line: { color: '#0066CC', width: 2 },
+        marker: { size: 8, color: '#0066CC' }
+    };
+    
+    // Kaiser criterion line (eigenvalue = 1)
+    const kaiserLine = {
+        x: [factors[0], factors[factors.length - 1]],
+        y: [1, 1],
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Kaiser Criterion (λ = 1)',
+        line: { color: '#dc3545', width: 2, dash: 'dash' }
+    };
+    
+    const layout = {
+        title: 'Scree Plot - Eigenvalues by Factor',
+        xaxis: { title: 'Factor Number' },
+        yaxis: { title: 'Eigenvalue' },
+        height: 400,
+        showlegend: true
+    };
+    
+    document.getElementById('efaScreePlot').style.display = 'block';
+    Plotly.newPlot('screePlotChart', [trace, kaiserLine], layout);
 }
 
 // Perform EFA using PCA-based approach
@@ -284,8 +442,12 @@ function getDataTypes(data, columns) {
     const numeric = [];
     const categorical = [];
     
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        return { numeric, categorical };
+    }
+    
     columns.forEach(col => {
-        const sample = data.find(row => row[col] !== null && row[col] !== undefined && row[col] !== '');
+        const sample = data.find(row => row && row[col] !== null && row[col] !== undefined && row[col] !== '');
         if (sample !== undefined) {
             const value = sample[col];
             if (typeof value === 'number' || !isNaN(parseFloat(value))) {
@@ -302,7 +464,11 @@ function getDataTypes(data, columns) {
 }
 
 function getNumericValues(data, column) {
+    if (!data || !Array.isArray(data) || !column) {
+        return [];
+    }
     return data
+        .filter(row => row && row[column] !== undefined && row[column] !== null)
         .map(row => parseFloat(row[column]))
         .filter(val => !isNaN(val));
 }

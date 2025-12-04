@@ -72,15 +72,38 @@ async function handleFile(file) {
             await parseCSV(file);
         } else if (fileExtension === 'xlsx' || fileExtension === 'xls') {
             await parseExcel(file);
+        } else if (fileExtension === 'tsv') {
+            await parseTSV(file);
+        } else if (fileExtension === 'json') {
+            await parseJSON(file);
         } else {
-            alert('Unsupported file format. Please upload a CSV or Excel file.');
+            alert('Unsupported file format. Please upload a CSV, Excel, TSV, or JSON file.');
             return;
         }
 
         // Process data
         if (parsedData && parsedData.length > 0) {
-            currentData = parsedData;
-            columnNames = Object.keys(parsedData[0]);
+            // Filter out empty rows
+            currentData = parsedData.filter(row => row && Object.keys(row).length > 0);
+            
+            if (currentData.length === 0) {
+                alert('Error: No valid data rows found in the file.');
+                return;
+            }
+            
+            // Get column names from first valid row
+            const firstRow = currentData[0];
+            if (!firstRow || Object.keys(firstRow).length === 0) {
+                alert('Error: Could not determine column names from the file.');
+                return;
+            }
+            
+            columnNames = Object.keys(firstRow);
+            
+            if (!columnNames || columnNames.length === 0) {
+                alert('Error: No columns found in the dataset.');
+                return;
+            }
             
             // Show analysis dashboard
             document.getElementById('analysisDashboard').style.display = 'block';
@@ -105,11 +128,21 @@ function parseCSV(file) {
         Papa.parse(file, {
             header: true,
             skipEmptyLines: true,
+            dynamicTyping: false,
             complete: (results) => {
                 if (results.errors.length > 0) {
                     console.warn('CSV parsing warnings:', results.errors);
                 }
-                parsedData = results.data;
+                // Filter out completely empty rows
+                parsedData = results.data.filter(row => {
+                    return row && typeof row === 'object' && Object.keys(row).length > 0;
+                });
+                
+                if (parsedData.length === 0) {
+                    reject(new Error('No valid data rows found in CSV file.'));
+                    return;
+                }
+                
                 resolve();
             },
             error: (error) => {
@@ -129,7 +162,18 @@ function parseExcel(file) {
                 const workbook = XLSX.read(data, { type: 'array' });
                 const firstSheetName = workbook.SheetNames[0];
                 const worksheet = workbook.Sheets[firstSheetName];
-                parsedData = XLSX.utils.sheet_to_json(worksheet);
+                const rawData = XLSX.utils.sheet_to_json(worksheet);
+                
+                // Filter out completely empty rows
+                parsedData = rawData.filter(row => {
+                    return row && typeof row === 'object' && Object.keys(row).length > 0;
+                });
+                
+                if (parsedData.length === 0) {
+                    reject(new Error('No valid data rows found in Excel file.'));
+                    return;
+                }
+                
                 resolve();
             } catch (error) {
                 reject(error);
@@ -137,6 +181,82 @@ function parseExcel(file) {
         };
         reader.onerror = reject;
         reader.readAsArrayBuffer(file);
+    });
+}
+
+// Parse TSV file
+function parseTSV(file) {
+    return new Promise((resolve, reject) => {
+        Papa.parse(file, {
+            header: true,
+            skipEmptyLines: true,
+            delimiter: '\t',
+            dynamicTyping: false,
+            complete: (results) => {
+                if (results.errors.length > 0) {
+                    console.warn('TSV parsing warnings:', results.errors);
+                }
+                parsedData = results.data.filter(row => {
+                    return row && typeof row === 'object' && Object.keys(row).length > 0;
+                });
+                
+                if (parsedData.length === 0) {
+                    reject(new Error('No valid data rows found in TSV file.'));
+                    return;
+                }
+                
+                resolve();
+            },
+            error: (error) => {
+                reject(error);
+            }
+        });
+    });
+}
+
+// Parse JSON file
+function parseJSON(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const jsonData = JSON.parse(e.target.result);
+                
+                // Handle array of objects
+                if (Array.isArray(jsonData)) {
+                    parsedData = jsonData.filter(row => {
+                        return row && typeof row === 'object' && Object.keys(row).length > 0;
+                    });
+                } 
+                // Handle object with array property
+                else if (typeof jsonData === 'object' && jsonData !== null) {
+                    // Try common property names
+                    const dataArray = jsonData.data || jsonData.records || jsonData.items || Object.values(jsonData)[0];
+                    if (Array.isArray(dataArray)) {
+                        parsedData = dataArray.filter(row => {
+                            return row && typeof row === 'object' && Object.keys(row).length > 0;
+                        });
+                    } else {
+                        reject(new Error('JSON file must contain an array of objects or an object with an array property.'));
+                        return;
+                    }
+                } else {
+                    reject(new Error('Invalid JSON format. Expected an array of objects.'));
+                    return;
+                }
+                
+                if (parsedData.length === 0) {
+                    reject(new Error('No valid data rows found in JSON file.'));
+                    return;
+                }
+                
+                resolve();
+            } catch (error) {
+                reject(error);
+            }
+        };
+        reader.onerror = reject;
+        reader.readAsText(file);
     });
 }
 
@@ -158,14 +278,24 @@ function showLoading() {
 
 // Initialize analysis
 function initializeAnalysis() {
+    // Verify data is ready
+    if (!currentData || currentData.length === 0 || !columnNames || columnNames.length === 0) {
+        console.error('Cannot initialize analysis: data not ready');
+        return;
+    }
+    
     // Load overview
     loadOverview();
     
-    // Load EDA
-    loadEDA();
+    // Load EDA (with a small delay to ensure DOM is ready)
+    setTimeout(() => {
+        loadEDA();
+    }, 100);
     
     // Load insights
-    loadInsights();
+    setTimeout(() => {
+        loadInsights();
+    }, 200);
 }
 
 // Load overview tab
@@ -174,6 +304,11 @@ function loadOverview() {
     
     if (!currentData || currentData.length === 0) {
         overviewContent.innerHTML = '<p>No data available.</p>';
+        return;
+    }
+    
+    if (!columnNames || columnNames.length === 0) {
+        overviewContent.innerHTML = '<p>No columns found in the dataset.</p>';
         return;
     }
 
@@ -213,6 +348,10 @@ function getDataTypes() {
     const numeric = [];
     const categorical = [];
     
+    if (!columnNames || columnNames.length === 0) {
+        return { numeric, categorical };
+    }
+    
     columnNames.forEach(col => {
         const sample = currentData.find(row => row[col] !== null && row[col] !== undefined && row[col] !== '');
         if (sample !== undefined) {
@@ -233,7 +372,13 @@ function getDataTypes() {
 // Count missing values
 function countMissingValues() {
     let count = 0;
+    
+    if (!currentData || !columnNames) {
+        return count;
+    }
+    
     currentData.forEach(row => {
+        if (!row) return;
         columnNames.forEach(col => {
             const value = row[col];
             if (value === null || value === undefined || value === '' || value === 'NaN') {
@@ -323,6 +468,6 @@ function updateActiveNav() {
 }
 
 // Export data for other modules
-window.getCurrentData = () => currentData;
-window.getColumnNames = () => columnNames;
+window.getCurrentData = () => currentData || [];
+window.getColumnNames = () => columnNames || [];
 

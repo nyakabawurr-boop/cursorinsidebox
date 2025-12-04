@@ -10,8 +10,21 @@ function loadEDA() {
     const data = window.getCurrentData();
     const columns = window.getColumnNames();
     
+    if (!data || data.length === 0) {
+        console.error('No data available for EDA');
+        return;
+    }
+    
+    if (!columns || columns.length === 0) {
+        console.error('No columns available for EDA');
+        return;
+    }
+    
     // Load data quality
     loadDataQuality(data, columns);
+    
+    // Load statistics
+    loadStatistics(data, columns);
     
     // Load distributions
     loadDistributions(data, columns);
@@ -26,6 +39,11 @@ function loadEDA() {
 // Load data quality section
 function loadDataQuality(data, columns) {
     const container = document.getElementById('dataQuality');
+    
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns) || data.length === 0 || columns.length === 0) {
+        container.innerHTML = '<p>No data available for quality analysis.</p>';
+        return;
+    }
     
     const missingCount = countMissingValues(data, columns);
     const totalCells = data.length * columns.length;
@@ -78,9 +96,75 @@ function loadDataQuality(data, columns) {
     }
 }
 
+// Load statistics summary
+function loadStatistics(data, columns) {
+    const container = document.getElementById('statistics');
+    
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        container.innerHTML = '<p>No data available for statistics.</p>';
+        return;
+    }
+    
+    const dataTypes = getDataTypes(data, columns);
+    const numericCols = dataTypes.numeric;
+    
+    if (numericCols.length === 0) {
+        container.innerHTML = '<p>No numeric columns found for statistical analysis.</p>';
+        return;
+    }
+    
+    let html = '<div class="statistics-table-container"><table class="statistics-table"><thead><tr>';
+    html += '<th>Variable</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>Min</th><th>Max</th><th>Count</th>';
+    html += '</tr></thead><tbody>';
+    
+    numericCols.forEach(col => {
+        const values = getNumericValues(data, col);
+        if (values.length > 0) {
+            const stats = calculateDetailedStats(values);
+            html += `<tr>
+                <td><strong>${col}</strong></td>
+                <td>${stats.mean.toFixed(2)}</td>
+                <td>${stats.median.toFixed(2)}</td>
+                <td>${stats.std.toFixed(2)}</td>
+                <td>${stats.min.toFixed(2)}</td>
+                <td>${stats.max.toFixed(2)}</td>
+                <td>${stats.count}</td>
+            </tr>`;
+        }
+    });
+    
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+}
+
+// Calculate detailed statistics
+function calculateDetailedStats(values) {
+    if (values.length === 0) {
+        return { mean: 0, median: 0, std: 0, min: 0, max: 0, count: 0 };
+    }
+    
+    const sorted = [...values].sort((a, b) => a - b);
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    const variance = values.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / values.length;
+    const std = Math.sqrt(variance);
+    const median = sorted.length % 2 === 0
+        ? (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2
+        : sorted[Math.floor(sorted.length / 2)];
+    const min = sorted[0];
+    const max = sorted[sorted.length - 1];
+    
+    return { mean, median, std, min, max, count: values.length };
+}
+
 // Load distributions
 function loadDistributions(data, columns) {
     const container = document.getElementById('distributions');
+    
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        container.innerHTML = '<p>No data available for distribution analysis.</p>';
+        return;
+    }
+    
     const dataTypes = getDataTypes(data, columns);
     const numericCols = dataTypes.numeric.slice(0, 6); // Limit to 6 columns
     
@@ -118,6 +202,12 @@ function loadDistributions(data, columns) {
 // Load correlations
 function loadCorrelations(data, columns) {
     const container = document.getElementById('correlations');
+    
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        container.innerHTML = '<p>No data available for correlation analysis.</p>';
+        return;
+    }
+    
     const dataTypes = getDataTypes(data, columns);
     const numericCols = dataTypes.numeric;
     
@@ -155,6 +245,12 @@ function loadCorrelations(data, columns) {
 // Load outliers
 function loadOutliers(data, columns) {
     const container = document.getElementById('outliers');
+    
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        container.innerHTML = '<p>No data available for outlier analysis.</p>';
+        return;
+    }
+    
     const dataTypes = getDataTypes(data, columns);
     const numericCols = dataTypes.numeric.slice(0, 5); // Limit to 5 columns
     
@@ -190,7 +286,11 @@ function loadOutliers(data, columns) {
 
 function countMissingValues(data, columns) {
     let count = 0;
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        return count;
+    }
     data.forEach(row => {
+        if (!row) return;
         columns.forEach(col => {
             const value = row[col];
             if (value === null || value === undefined || value === '' || value === 'NaN') {
@@ -203,9 +303,13 @@ function countMissingValues(data, columns) {
 
 function getMissingPerColumn(data, columns) {
     const missing = {};
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        return missing;
+    }
     columns.forEach(col => {
         let count = 0;
         data.forEach(row => {
+            if (!row) return;
             const value = row[col];
             if (value === null || value === undefined || value === '' || value === 'NaN') {
                 count++;
@@ -220,8 +324,12 @@ function getDataTypes(data, columns) {
     const numeric = [];
     const categorical = [];
     
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        return { numeric, categorical };
+    }
+    
     columns.forEach(col => {
-        const sample = data.find(row => row[col] !== null && row[col] !== undefined && row[col] !== '');
+        const sample = data.find(row => row && row[col] !== null && row[col] !== undefined && row[col] !== '');
         if (sample !== undefined) {
             const value = sample[col];
             if (typeof value === 'number' || !isNaN(parseFloat(value))) {
@@ -238,7 +346,11 @@ function getDataTypes(data, columns) {
 }
 
 function getNumericValues(data, column) {
+    if (!data || !Array.isArray(data) || !column) {
+        return [];
+    }
     return data
+        .filter(row => row && row[column] !== undefined && row[column] !== null)
         .map(row => parseFloat(row[column]))
         .filter(val => !isNaN(val));
 }

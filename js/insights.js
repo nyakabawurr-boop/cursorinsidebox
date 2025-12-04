@@ -10,6 +10,10 @@ function loadInsights() {
     const data = window.getCurrentData();
     const columns = window.getColumnNames();
     
+    if (!data || data.length === 0 || !columns || columns.length === 0) {
+        return;
+    }
+    
     // Generate key findings
     generateKeyFindings(data, columns);
     
@@ -207,7 +211,11 @@ function generateRecommendations(data, columns) {
 
 function countMissingValues(data, columns) {
     let count = 0;
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        return count;
+    }
     data.forEach(row => {
+        if (!row) return;
         columns.forEach(col => {
             const value = row[col];
             if (value === null || value === undefined || value === '' || value === 'NaN') {
@@ -220,9 +228,13 @@ function countMissingValues(data, columns) {
 
 function getMissingPerColumn(data, columns) {
     const missing = {};
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        return missing;
+    }
     columns.forEach(col => {
         let count = 0;
         data.forEach(row => {
+            if (!row) return;
             const value = row[col];
             if (value === null || value === undefined || value === '' || value === 'NaN') {
                 count++;
@@ -237,8 +249,12 @@ function getDataTypes(data, columns) {
     const numeric = [];
     const categorical = [];
     
+    if (!data || !columns || !Array.isArray(data) || !Array.isArray(columns)) {
+        return { numeric, categorical };
+    }
+    
     columns.forEach(col => {
-        const sample = data.find(row => row[col] !== null && row[col] !== undefined && row[col] !== '');
+        const sample = data.find(row => row && row[col] !== null && row[col] !== undefined && row[col] !== '');
         if (sample !== undefined) {
             const value = sample[col];
             if (typeof value === 'number' || !isNaN(parseFloat(value))) {
@@ -303,7 +319,11 @@ function calculateCorrelation(x, y) {
 }
 
 function getNumericValues(data, column) {
+    if (!data || !Array.isArray(data) || !column) {
+        return [];
+    }
     return data
+        .filter(row => row && row[column] !== undefined && row[column] !== null)
         .map(row => parseFloat(row[column]))
         .filter(val => !isNaN(val));
 }

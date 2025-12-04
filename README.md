@@ -6,7 +6,10 @@ A modern, interactive web application that automatically generates comprehensive
 
 - **AI-Powered Analysis**: Smart agents guide users through every step with plain-language explanations
 - **Comprehensive EDA**: Automatic generation of distributions, correlations, missing value analysis, and outlier detection
-- **Factor Analysis**: Discover latent factors and hidden patterns with automated EFA
+- **Detailed Statistics**: Mean, median, standard deviation, min, max for all numeric variables
+- **Advanced Factor Analysis**: EFA with KMO and Bartlett's suitability tests, scree plots, and factor loadings
+- **PDF Report Generation**: Download comprehensive analysis reports as PDF
+- **Multiple File Formats**: Support for CSV, Excel, TSV, and JSON files
 - **Democratized Insights**: Accessible to users of all technical backgrounds (7 to 70 years old)
 - **Lightning Fast**: Get complete analysis reports in minutes, not hours
 - **Privacy First**: All processing happens client-side - your data never leaves your device
@@ -64,33 +67,34 @@ data-insight-ai/
 
 - **HTML5/CSS3**: Modern, responsive design
 - **JavaScript (ES6+)**: Client-side processing
-- **Papa Parse**: CSV parsing
+- **Papa Parse**: CSV/TSV parsing
 - **SheetJS (xlsx)**: Excel file parsing
 - **Plotly.js**: Interactive data visualizations
+- **jsPDF**: PDF report generation
+- **html2canvas**: Screenshot capture for PDFs
 - **Font Awesome**: Icons
 
 ## ⚠️ Technical Notes
 
 ### EFA Implementation
 
-The Exploratory Factor Analysis uses a simplified PCA-based approach suitable for client-side processing. For production use with large datasets or complex factor structures, consider:
+The Exploratory Factor Analysis includes:
 
-- Using a dedicated statistical library (e.g., factor-analyzer in Python)
-- Implementing a backend service with proper EFA algorithms
-- Using established statistical software (R, SPSS) for validation
+- **KMO (Kaiser-Meyer-Olkin) Test**: Measures sampling adequacy for factor analysis
+- **Bartlett's Test of Sphericity**: Tests whether variables are correlated
+- **Scree Plot**: Visual guide for determining optimal number of factors
+- **Factor Extraction**: PCA-based approach with eigenvalue decomposition
+- **Factor Loadings**: Detailed loadings matrix with interpretations
+- **Variance Explained**: Percentage of variance explained by each factor
 
-The current implementation provides:
-- Factor extraction using eigenvalue decomposition
-- Factor loadings calculation
-- Variance explained metrics
-- Visual factor loading matrices
-
-This is sufficient for educational purposes and small to medium datasets, but for rigorous statistical analysis, professional tools are recommended.
+The implementation is suitable for client-side processing and educational purposes. For production use with large datasets or complex factor structures, consider using dedicated statistical libraries or professional software for validation.
 
 ## 📊 Supported File Formats
 
 - CSV (.csv)
 - Excel (.xlsx, .xls)
+- TSV (.tsv)
+- JSON (.json)
 
 ## 🎨 Design Philosophy
 

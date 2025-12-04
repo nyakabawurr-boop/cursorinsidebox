@@ -130,8 +130,8 @@
                 <div class="upload-area" id="uploadArea">
                     <i class="fas fa-cloud-upload-alt upload-icon"></i>
                     <h3>Drop your file here or click to browse</h3>
-                    <p>Supports CSV and Excel files (.csv, .xlsx, .xls)</p>
-                    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display: none;">
+                    <p>Supports CSV, Excel, TSV, and JSON files (.csv, .xlsx, .xls, .tsv, .json)</p>
+                    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.tsv,.json" style="display: none;">
                     <button class="browse-button" onclick="document.getElementById('fileInput').click()">
                         <i class="fas fa-folder-open"></i> Browse Files
                     </button>
@@ -163,6 +163,9 @@
                     <button class="tab-button" onclick="switchTab('insights'); return false;">
                         <i class="fas fa-lightbulb"></i> AI Insights
                     </button>
+                    <button class="tab-button" onclick="generatePDFReport(); return false;" style="margin-left: auto; background: var(--success-color); color: white;">
+                        <i class="fas fa-file-pdf"></i> Download Report
+                    </button>
                 </div>
 
                 <!-- Tab Content -->
@@ -183,6 +186,10 @@
                                 <div class="eda-section">
                                     <h4>Data Quality</h4>
                                     <div id="dataQuality"></div>
+                                </div>
+                                <div class="eda-section">
+                                    <h4>Statistical Summary</h4>
+                                    <div id="statistics"></div>
                                 </div>
                                 <div class="eda-section">
                                     <h4>Distributions</h4>
@@ -211,6 +218,11 @@
                                     <button class="run-button" onclick="runEFA()">
                                         <i class="fas fa-play"></i> Run Analysis
                                     </button>
+                                </div>
+                                <div id="efaTests" class="efa-tests-section"></div>
+                                <div id="efaScreePlot" class="chart-container" style="display: none;">
+                                    <h5>Scree Plot</h5>
+                                    <div id="screePlotChart"></div>
                                 </div>
                                 <div id="efaResults"></div>
                             </div>
@@ -291,10 +303,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="js/app.js"></script>
     <script src="js/eda.js"></script>
     <script src="js/efa.js"></script>
     <script src="js/insights.js"></script>
+    <script src="js/report.js"></script>
 </body>
 </html>
 

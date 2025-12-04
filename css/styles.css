@@ -684,6 +684,44 @@ body {
     }
 }
 
+/* Statistics Table */
+.statistics-table-container {
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+
+.statistics-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: var(--shadow);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.statistics-table th {
+    background: var(--primary-color);
+    color: white;
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.statistics-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.statistics-table tr:hover {
+    background: var(--bg-light);
+}
+
+.statistics-table tr:last-child td {
+    border-bottom: none;
+}
+
 /* Utility Classes */
 .info-box {
     background: #d1ecf1;
