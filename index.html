@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataInsight AI - Automated EDA & EFA Analysis</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-chart-line"></i> DataInsight AI</h1>
+            <p class="subtitle">Automated Exploratory Data Analysis & Exploratory Factor Analysis</p>
+            <p class="tagline">From Data to Insights in Minutes • Accessible to Everyone (7 to 70)</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-sticky">
+        <div class="nav-container">
+            <a href="#home" class="nav-link active">Home</a>
+            <a href="#features" class="nav-link">Features</a>
+            <a href="#how-it-works" class="nav-link">How It Works</a>
+            <a href="#demo" class="nav-link">Try It Now</a>
+            <a href="#about" class="nav-link">About</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Hero Section -->
+        <section id="home" class="section hero-section">
+            <div class="hero-content">
+                <h2 class="hero-title">Transform Your Data Into Actionable Insights</h2>
+                <p class="hero-description">
+                    Stop wasting hours on manual data exploration. Our AI-powered platform automatically generates 
+                    comprehensive EDA and EFA reports, revealing hidden patterns and latent factors that drive 
+                    smarter, data-driven decisions.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Automated</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">5 min</div>
+                        <div class="stat-label">Average Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">A-Z</div>
+                        <div class="stat-label">Complete Analysis</div>
+                    </div>
+                </div>
+                <a href="#demo" class="cta-button">
+                    <i class="fas fa-upload"></i> Upload Your Dataset
+                </a>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="section">
+            <h2 class="section-title">Powerful Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-robot"></i></div>
+                    <h3>AI-Powered Analysis</h3>
+                    <p>Smart agents guide you through every step, explaining findings in plain language that anyone can understand.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                    <h3>Comprehensive EDA</h3>
+                    <p>Automatic generation of distributions, correlations, missing value analysis, and outlier detection with beautiful visualizations.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-cubes"></i></div>
+                    <h3>Factor Analysis</h3>
+                    <p>Discover latent factors and hidden patterns in your data with automated EFA, including factor loadings and interpretations.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-users"></i></div>
+                    <h3>Democratized Insights</h3>
+                    <p>Designed for everyone - from beginners to experts. Clear explanations make complex analysis accessible.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <h3>Lightning Fast</h3>
+                    <p>Get complete analysis reports in minutes, not hours. Focus on insights, not data wrangling.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Privacy First</h3>
+                    <p>Your data stays on your device. No uploads to external servers - complete privacy and security.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how-it-works" class="section">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps-container">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-icon"><i class="fas fa-file-upload"></i></div>
+                    <h3>Upload Your Dataset</h3>
+                    <p>Simply drag and drop your CSV or Excel file. Our system automatically detects data types and structure.</p>
+                </div>
+                <div class="step-arrow">→</div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-icon"><i class="fas fa-magic"></i></div>
+                    <h3>AI Agents Analyze</h3>
+                    <p>Specialized AI agents examine your data: data quality agent, pattern discovery agent, and factor analysis agent work together.</p>
+                </div>
+                <div class="step-arrow">→</div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-icon"><i class="fas fa-lightbulb"></i></div>
+                    <h3>Get Insights</h3>
+                    <p>Receive comprehensive reports with visualizations, interpretations, and actionable recommendations in plain language.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo/Upload Section -->
+        <section id="demo" class="section">
+            <h2 class="section-title">Start Your Analysis</h2>
+            <div class="upload-container">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <h3>Drop your file here or click to browse</h3>
+                    <p>Supports CSV and Excel files (.csv, .xlsx, .xls)</p>
+                    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display: none;">
+                    <button class="browse-button" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </button>
+                </div>
+                <div id="fileInfo" class="file-info" style="display: none;">
+                    <div class="file-details">
+                        <i class="fas fa-file"></i>
+                        <span id="fileName"></span>
+                        <button class="remove-file" onclick="removeFile()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Dashboard (hidden initially) -->
+            <div id="analysisDashboard" class="analysis-dashboard" style="display: none;">
+                <!-- Navigation Tabs -->
+                <div class="dashboard-tabs">
+                    <button class="tab-button active" onclick="switchTab('overview'); return false;">
+                        <i class="fas fa-home"></i> Overview
+                    </button>
+                    <button class="tab-button" onclick="switchTab('eda'); return false;">
+                        <i class="fas fa-chart-bar"></i> EDA Analysis
+                    </button>
+                    <button class="tab-button" onclick="switchTab('efa'); return false;">
+                        <i class="fas fa-cubes"></i> Factor Analysis
+                    </button>
+                    <button class="tab-button" onclick="switchTab('insights'); return false;">
+                        <i class="fas fa-lightbulb"></i> AI Insights
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Overview Tab -->
+                    <div id="overview-tab" class="tab-pane active">
+                        <div class="dashboard-section">
+                            <h3><i class="fas fa-info-circle"></i> Dataset Overview</h3>
+                            <div id="overviewContent" class="overview-grid"></div>
+                        </div>
+                    </div>
+
+                    <!-- EDA Tab -->
+                    <div id="eda-tab" class="tab-pane">
+                        <div class="dashboard-section">
+                            <h3><i class="fas fa-chart-bar"></i> Exploratory Data Analysis</h3>
+                            <div id="edaContent" class="eda-container">
+                                <div class="eda-section">
+                                    <h4>Data Quality</h4>
+                                    <div id="dataQuality"></div>
+                                </div>
+                                <div class="eda-section">
+                                    <h4>Distributions</h4>
+                                    <div id="distributions"></div>
+                                </div>
+                                <div class="eda-section">
+                                    <h4>Correlations</h4>
+                                    <div id="correlations"></div>
+                                </div>
+                                <div class="eda-section">
+                                    <h4>Outliers</h4>
+                                    <div id="outliers"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EFA Tab -->
+                    <div id="efa-tab" class="tab-pane">
+                        <div class="dashboard-section">
+                            <h3><i class="fas fa-cubes"></i> Exploratory Factor Analysis</h3>
+                            <div id="efaContent" class="efa-container">
+                                <div class="efa-controls">
+                                    <label>Number of Factors:</label>
+                                    <input type="number" id="numFactors" min="1" max="10" value="3" onchange="runEFA()">
+                                    <button class="run-button" onclick="runEFA()">
+                                        <i class="fas fa-play"></i> Run Analysis
+                                    </button>
+                                </div>
+                                <div id="efaResults"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Insights Tab -->
+                    <div id="insights-tab" class="tab-pane">
+                        <div class="dashboard-section">
+                            <h3><i class="fas fa-robot"></i> AI-Generated Insights</h3>
+                            <div id="insightsContent" class="insights-container">
+                                <div class="insight-card">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <h4>Key Findings</h4>
+                                    <div id="keyFindings"></div>
+                                </div>
+                                <div class="insight-card">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <h4>Data Quality Issues</h4>
+                                    <div id="qualityIssues"></div>
+                                </div>
+                                <div class="insight-card">
+                                    <i class="fas fa-chart-line"></i>
+                                    <h4>Recommendations</h4>
+                                    <div id="recommendations"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <h2 class="section-title">About This Project</h2>
+            <div class="about-content">
+                <div class="about-card">
+                    <h3><i class="fas fa-graduation-cap"></i> Project Background</h3>
+                    <p>
+                        This application was developed as part of the ISOM 839 Prescriptive Analytics course at Suffolk University. 
+                        The goal is to democratize data analysis by making EDA and EFA accessible to everyone, regardless of their 
+                        technical background.
+                    </p>
+                </div>
+                <div class="about-card">
+                    <h3><i class="fas fa-bullseye"></i> Mission</h3>
+                    <p>
+                        To eliminate the hours analysts and decision-makers waste on manual data exploration by providing 
+                        automated, intelligent analysis that reveals hidden patterns and latent factors for faster, smarter decisions.
+                    </p>
+                </div>
+                <div class="about-card">
+                    <h3><i class="fas fa-users"></i> For Everyone</h3>
+                    <p>
+                        Whether you're 7 or 70, a beginner or an expert, our AI agents guide you through the analysis process 
+                        with clear explanations and actionable insights. No statistics degree required.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p><strong>DataInsight AI</strong> - Automated EDA & EFA Analysis</p>
+            <p>Developed by Royal | ISOM 839 - Prescriptive Analytics</p>
+            <p>Suffolk University | Sawyer Business School</p>
+            <div class="footer-links">
+                <a href="https://github.com" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/eda.js"></script>
+    <script src="js/efa.js"></script>
+    <script src="js/insights.js"></script>
+</body>
+</html>
+
